@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Welcome to Business Card Analyzer</h2>
+        <p class="lead">Upload business card images to extract and organize contact information automatically.</p>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    <a href="{{ url_for('upload_file') }}" class="btn btn-primary me-md-2">
+                        <i class="bi bi-upload"></i> Upload Cards
+                    </a>
+                    <a href="{{ url_for('batch_upload') }}" class="btn btn-outline-primary me-md-2">
+                        <i class="bi bi-file-earmark-zip"></i> Batch Upload
+                    </a>
+                    <a href="{{ url_for('view_contacts') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-people-fill"></i> View Contacts
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Statistics</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total Contacts
+                        <span class="badge bg-primary rounded-pill">{{ stats.total_contacts }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Unique Companies
+                        <span class="badge bg-primary rounded-pill">{{ stats.unique_companies }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Unique Industries
+                        <span class="badge bg-primary rounded-pill">{{ stats.unique_industries }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Recent Contacts</h5>
+            </div>
+            <div class="card-body">
+                {% if stats.recent_contacts %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Company</th>
+                                    <th>Job Title</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for contact in stats.recent_contacts %}
+                                    <tr>
+                                        <td>{{ contact.name }}</td>
+                                        <td>{{ contact.company }}</td>
+                                        <td>{{ contact.job_title }}</td>
+                                        <td>{{ contact.email }}</td>
+                                        <td>{{ contact.phone }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent contacts found. Upload some business cards to get started!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

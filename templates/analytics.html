@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>Analytics Dashboard</h2>
+    </div>
+</div>
+
+{% if data %}
+<div class="row">
+    <!-- Summary Cards -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Summary</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total Contacts
+                        <span class="badge bg-primary rounded-pill">{{ data.total_contacts }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Unique Companies
+                        <span class="badge bg-primary rounded-pill">{{ data.unique_companies }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Unique Industries
+                        <span class="badge bg-primary rounded-pill">{{ data.unique_industries }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Completeness -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Data Completeness</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>Email: {{ data.completeness.with_email }} / {{ data.completeness.total }}</h6>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ (data.completeness.with_email / data.completeness.total) * 100 }}%">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <h6>Phone: {{ data.completeness.with_phone }} / {{ data.completeness.total }}</h6>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ (data.completeness.with_phone / data.completeness.total) * 100 }}%">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <h6>Website: {{ data.completeness.with_website }} / {{ data.completeness.total }}</h6>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ (data.completeness.with_website / data.completeness.total) * 100 }}%">
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h6>Address: {{ data.completeness.with_address }} / {{ data.completeness.total }}</h6>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ (data.completeness.with_address / data.completeness.total) * 100 }}%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Industry Distribution -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Top Industries</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for industry, count in data.industry_distribution.items() %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ industry or 'Unknown' }}
+                            <span class="badge bg-primary rounded-pill">{{ count }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Company Distribution -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Top Companies</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for company, count in data.company_distribution.items() %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ company or 'Unknown' }}
+                            <span class="badge bg-primary rounded-pill">{{ count }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Trend -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Processing Trend</h5>
+            </div>
+            <div class="card-body">
+                {% if data.monthly_trend %}
+                    <canvas id="trendChart" height="200"></canvas>
+                {% else %}
+                    <p class="text-muted">No processing date data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-graph-up display-1 text-muted"></i>
+                <h3 class="mt-3">No analytics data available</h3>
+                <p class="text-muted">Upload some business cards to generate analytics</p>
+                <a href="{{ url_for('upload_file') }}" class="btn btn-primary mt-3">
+                    <i class="bi bi-upload"></i> Upload Business Cards
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if data and data.monthly_trend %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('trendChart').getContext('2d');
+        const trendData = {
+            labels: {{ data.monthly_trend.keys()|list|tojson }},
+            datasets: [{
+                label: 'Cards Processed',
+                data: {{ data.monthly_trend.values()|list|tojson }},
+                backgroundColor: 'rgba(13, 110, 253, 0.5)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 1
+            }]
+        };
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: trendData,
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
+{% endif %}
+{% endblock %}

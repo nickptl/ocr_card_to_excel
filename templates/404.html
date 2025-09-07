@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto text-center">
+        <div class="card">
+            <div class="card-body py-5">
+                <i class="bi bi-exclamation-octagon display-1 text-danger"></i>
+                <h1 class="display-4 mt-4">404</h1>
+                <p class="lead">Page Not Found</p>
+                <p>The page you're looking for doesn't exist or has been moved.</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">
+                    <i class="bi bi-house"></i> Go to Homepage
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

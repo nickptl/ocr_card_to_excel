@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Upload{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Batch Upload Business Cards</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5><i class="bi bi-info-circle-fill"></i> Batch Upload Instructions</h5>
+                    <ol class="mb-0">
+                        <li>Create a ZIP file containing all your business card images</li>
+                        <li>Supported formats: PNG, JPG, JPEG, TIFF, BMP, GIF</li>
+                        <li>Maximum total size: 50MB</li>
+                        <li>Each image will be processed automatically</li>
+                    </ol>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data" action="{{ url_for('batch_upload') }}" class="mt-4">
+                    <div class="mb-3">
+                        <label for="zip_file" class="form-label">Select ZIP file</label>
+                        <input class="form-control" type="file" id="zip_file" name="zip_file" accept=".zip">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload"></i> Upload and Process
+                    </button>
+                </form>
+                
+                <hr>
+                
+                <div class="text-center">
+                    <p class="mb-2">Need to upload individual files?</p>
+                    <a href="{{ url_for('upload_file') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-images"></i> Single File Upload
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
